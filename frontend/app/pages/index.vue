@@ -223,22 +223,48 @@ const loginUser = async () => {
 
   const config = useRuntimeConfig().public;
 
-  const response = await fetch(config.apiBase + "/login", {
+  // Login
+  const response = await useApi(config.apiBase + "/login", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+
+    credentials: "include",
+
     body: JSON.stringify({
       email: email.value,
       password: password.value,
       remember: rememberChecked.value,
     }),
-    method: "POST",
   });
 
   if (!response.ok) {
-    console.log(response.status);
-
     if (response.status == 500) {
       emailError.value = "";
       passwordError.value = "";
       generalError.value = "Something went wrong. Please try again later.";
+    }
+
+    if (response.status == 422) {
+      generalError.value = "Your credentials were invalid. Please try again.";
+
+      const data = await response.json();
+      const errors = data.errors;
+
+      if (Object.keys(errors).length) {
+        if (errors["email"]) {
+          emailError.value = errors["email"][0];
+        } else {
+          emailError.value = "";
+        }
+
+        if (errors["password"]) {
+          passwordError.value = errors["password"][0];
+        } else {
+          passwordError.value = "";
+        }
+      }
     }
 
     if (response.status == 401) {
@@ -246,19 +272,14 @@ const loginUser = async () => {
 
       const data = await response.json();
       const errors = data.errors;
-      console.log(errors);
 
       if (Object.keys(errors).length) {
         if (errors["email"]) {
-          emailError.value = errors["email"];
+          emailError.value = errors["email"][0];
+          passwordError.value = errors["email"][0];
         } else {
-          emailError.value = "";
-        }
-
-        if (errors["password"]) {
-          passwordError.value = errors["password"];
-        } else {
-          passwordError.value = "";
+          emailError.value = "Your e-mail or password was incorrect.";
+          passwordError.value = "Your e-mail or password was incorrect.";
         }
       }
     }
