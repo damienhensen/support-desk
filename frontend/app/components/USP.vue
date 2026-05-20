@@ -7,7 +7,7 @@
     </div>
     <div class="flex flex-1 flex-col gap-2">
       <h3 class="text-lg font-semibold">{{ title }}</h3>
-      <p class="text-muted">{{ description }}</p>
+      <p class="text-text-muted">{{ description }}</p>
     </div>
   </div>
 </template>
