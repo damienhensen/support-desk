@@ -178,11 +178,11 @@
           <button
             class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md py-3 font-medium"
           >
-            <span v-if="loading" class="flex items-center justify-center gap-1">
+            <span v-if="loading" class="flex items-center justify-center gap-2">
               <Icon name="tabler:loader" class="animate-spin text-lg" />
               <span>Signing in...</span>
             </span>
-            <span v-else> Sign in </span>
+            <span v-else>Sign in</span>
           </button>
         </form>
 
@@ -300,6 +300,6 @@ const loginUser = async () => {
   loading.value = false;
 
   // TODO: Could be logged out due to failing refresh, redirect to intended page.
-  navigateTo("/dashboard");
+  navigateTo("/team/invite");
 };
 </script>
