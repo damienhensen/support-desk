@@ -206,6 +206,10 @@
 </template>
 
 <script setup>
+definePageMeta({
+  layout: "guest",
+});
+
 const loading = ref(false);
 
 const email = ref("");
