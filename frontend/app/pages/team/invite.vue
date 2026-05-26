@@ -6,6 +6,19 @@
       instructions to get started.
     </p>
 
+    <div
+      v-if="generalError.length"
+      class="border-error-border bg-error-bg mb-4 flex gap-2 rounded-lg border p-4"
+    >
+      <Icon
+        name="heroicons:exclamation-circle"
+        class="text-error cursor-pointer text-2xl"
+      />
+      <p class="text-red-300">
+        {{ generalError }}
+      </p>
+    </div>
+
     <div class="flex gap-4">
       <div class="flex-1">
         <div class="bg-card-bg border-border-muted rounded-md border p-6">
@@ -274,16 +287,18 @@ const { data: organizationOptions } = await useAsyncData(
 
 const loading = ref(false);
 
-const email = ref("");
 const name = ref("");
+const email = ref("");
 const role = ref(roleOptions[0].value);
 const organization = ref(0);
 const message = ref("");
 
 const messageMaxLength = ref(300);
 
-const emailError = ref("");
+const generalError = ref("");
+
 const nameError = ref("");
+const emailError = ref("");
 const roleError = ref("");
 const organizationError = ref("");
 
@@ -292,6 +307,83 @@ const roleMessage = computed(
 );
 
 const inviteUser = async () => {
-  // Do calls
+  loading.value = true;
+
+  // Create organization
+  const response = await useApi("/users/invite", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+
+    credentials: "include",
+
+    body: JSON.stringify({
+      // Add org if chosen
+      ...(organization.value ? { organization: organization.value } : {}),
+
+      name: name.value,
+      email: email.value,
+      role: role.value,
+      message: message.value,
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status == 500) {
+      nameError.value = "";
+      emailError.value = "";
+      roleError.value = "";
+      organizationError.value = "";
+      generalError.value = "Something went wrong. Please try again later.";
+    }
+
+    if (response.status == 422) {
+      generalError.value = "The form had some errors. Please try again.";
+
+      const data = await response.json();
+      const errors = data.errors;
+
+      if (Object.keys(errors).length) {
+        if (errors["name"]) {
+          nameError.value = errors["name"][0];
+        } else {
+          nameError.value = "";
+        }
+
+        if (errors["email"]) {
+          emailError.value = errors["email"][0];
+        } else {
+          emailError.value = "";
+        }
+
+        if (errors["role"]) {
+          roleError.value = errors["role"][0];
+        } else {
+          roleError.value = "";
+        }
+
+        if (errors["organization"]) {
+          organizationError.value = errors["organization"][0];
+        } else {
+          organizationError.value = "";
+        }
+      }
+    }
+
+    loading.value = false;
+
+    return;
+  }
+
+  generalError.value = "";
+  nameError.value = "";
+  emailError.value = "";
+  roleError.value = "";
+  organizationError.value = "";
+
+  loading.value = false;
+
+  navigateTo("/team/invite");
 };
 </script>

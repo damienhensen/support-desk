@@ -2,13 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\UserRole;
+use App\Models\Invite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+    public function invite(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => ['required'],
+            'email' => ['required', 'email'],
+            'role' => ['required', Rule::enum(UserRole::class)],
+            'organization' => ['nullable', 'exists:organizations,id'],
+            'message' => ['nullable'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $data = $validator->validated();
+
+        // Create the invitation in the database.
+        $inv = Invite::create($data);
+
+        return response()->json([
+            'message' => 'Invited user',
+            'invite_id' => $inv->id,
+        ]);
+    }
+
     public function authenticate(Request $request)
     {
         $validator = Validator::make($request->all(), [
