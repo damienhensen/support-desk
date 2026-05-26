@@ -557,6 +557,8 @@ const createOrganization = async () => {
 
   loading.value = false;
 
+  await refreshNuxtData("organizationOptions");
+
   navigateTo("/team/invite");
 };
 </script>

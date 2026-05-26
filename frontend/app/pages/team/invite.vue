@@ -259,7 +259,6 @@ const { data: organizationOptions } = await useAsyncData(
   {
     transform: async (response) => {
       const json = await response.json();
-      console.log(json);
 
       return [
         { label: "Please select an Organization", value: 0 },
