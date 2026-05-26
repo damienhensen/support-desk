@@ -172,30 +172,6 @@
                 ></textarea>
               </div>
             </div>
-
-            <div class="flex justify-end gap-4">
-              <nuxt-link
-                to="/teams"
-                class="border-border-muted cursor-pointer rounded-md border px-8 py-3 font-medium"
-              >
-                <span>Cancel</span>
-              </nuxt-link>
-              <button
-                class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md px-8 py-3 font-medium"
-              >
-                <span
-                  v-if="loading"
-                  class="flex items-center justify-center gap-2"
-                >
-                  <Icon name="tabler:loader" class="animate-spin text-lg" />
-                  <span>Sending invitation...</span>
-                </span>
-                <span v-else class="flex items-center justify-center gap-2">
-                  <Icon name="heroicons:paper-airplane" class="text-lg" />
-                  <span>Send invitation</span>
-                </span>
-              </button>
-            </div>
           </form>
         </div>
       </div>
@@ -231,6 +207,29 @@
         </div>
       </div>
     </div>
+  </div>
+
+  <div
+    class="border-border-muted mt-auto flex justify-end gap-4 border-t px-8 py-4"
+  >
+    <nuxt-link
+      to="/teams"
+      class="border-border-muted cursor-pointer rounded-md border px-8 py-3 font-medium"
+    >
+      <span>Cancel</span>
+    </nuxt-link>
+    <button
+      class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md px-8 py-3 font-medium"
+    >
+      <span v-if="loading" class="flex items-center justify-center gap-2">
+        <Icon name="tabler:loader" class="animate-spin text-lg" />
+        <span>Sending invitation...</span>
+      </span>
+      <span v-else class="flex items-center justify-center gap-2">
+        <Icon name="heroicons:paper-airplane" class="text-lg" />
+        <span>Send invitation</span>
+      </span>
+    </button>
   </div>
 </template>
 
