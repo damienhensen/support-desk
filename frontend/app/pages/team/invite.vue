@@ -74,21 +74,76 @@
               <label for="name">Role</label>
 
               <div
-                class="border-border-muted relative w-full rounded-lg border py-2 pr-4 pl-12 outline-none"
+                :class="[
+                  {
+                    'border-border-muted pr-4': !roleError.length,
+                    'border-error-border pr-12': roleError.length,
+                  },
+                  'relative w-full rounded-lg border py-2 pl-12 outline-none',
+                ]"
               >
                 <Icon
                   name="heroicons:user"
                   class="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
+                <Icon
+                  v-if="roleError.length"
+                  name="heroicons:exclamation-circle"
+                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
                 <select name="" id="" class="w-full" v-model="role">
-                  <option value="0" selected>Client</option>
-                  <option value="1">Support Agent</option>
-                  <option value="2">Admin</option>
+                  <option v-for="option in roleOptions" :value="option.value">
+                    {{ option.key }}
+                  </option>
                 </select>
               </div>
-              <span class="text-text-muted text-sm">{{
-                roleMessage[role]
-              }}</span>
+              <span class="text-text-muted text-sm">{{ roleMessage }}</span>
+              <span class="text-error" v-if="roleError.length">
+                {{ roleError }}
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-2" v-if="role == 'CLIENT'">
+              <label for="organization"
+                >Organization
+                <span class="text-text-muted">(optional)</span></label
+              >
+
+              <div
+                :class="[
+                  {
+                    'border-border-muted pr-4': !organizationError.length,
+                    'border-error-border pr-12': organizationError.length,
+                  },
+                  'relative w-full rounded-lg border py-2 pl-12 outline-none',
+                ]"
+              >
+                <Icon
+                  name="heroicons:building-office"
+                  class="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
+                <Icon
+                  v-if="organizationError.length"
+                  name="heroicons:exclamation-circle"
+                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
+                <select
+                  name=""
+                  id="organization"
+                  class="w-full"
+                  v-model="organization"
+                >
+                  <option
+                    v-for="option in organizationOptions"
+                    :value="option.value"
+                  >
+                    {{ option.label }}
+                  </option>
+                </select>
+              </div>
+              <span class="text-error" v-if="organizationError.length">
+                {{ organizationError }}
+              </span>
             </div>
 
             <div class="flex flex-col gap-2">
@@ -180,20 +235,59 @@
 </template>
 
 <script setup>
+const roleOptions = [
+  {
+    key: "Client",
+    value: "CLIENT",
+    info: "Clients can create and track tickets for their organization.",
+  },
+  {
+    key: "Support Agent",
+    value: "SUPPORT_AGENT",
+    info: "Support agents can manage support tickets and communicate with clients.",
+  },
+  {
+    key: "Admin",
+    value: "ADMIN",
+    info: "Admins can manage users, organizations, tickets, and audit logs.",
+  },
+];
+
+const { data: organizationOptions } = await useAsyncData(
+  "organizationOptions",
+  (_) => useApi("/organizations/minimal"),
+  {
+    transform: async (response) => {
+      const json = await response.json();
+      console.log(json);
+
+      return [
+        { label: "Please select an Organization", value: 0 },
+        ...json.data.map((organization) => ({
+          label: organization.name,
+          value: organization.id,
+        })),
+      ];
+    },
+  },
+);
+
 const loading = ref(false);
 
 const email = ref("");
 const name = ref("");
-const role = ref(0);
+const role = ref(roleOptions[0].value);
+const organization = ref(0);
 const message = ref("");
 
 const messageMaxLength = ref(300);
-const roleMessage = ref([
-  "Clients can create and track tickets for their organization.",
-  "Support agents can manage support tickets and communicate with clients.",
-  "Admins can manage users, organizations, tickets, and audit logs.",
-]);
 
 const emailError = ref("");
 const nameError = ref("");
+const roleError = ref("");
+const organizationError = ref("");
+
+const roleMessage = computed(
+  () => roleOptions.find((r) => r.value == role.value).info,
+);
 </script>

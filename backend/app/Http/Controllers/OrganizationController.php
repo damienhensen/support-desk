@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\OrganizationIndustry;
 use App\Enums\OrganizationSize;
+use App\Http\Resources\OrganizationMiniResource;
 use App\Models\Organization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -46,5 +47,10 @@ class OrganizationController extends Controller
             'message' => 'Created organization',
             'organization_id' => $org->id,
         ]);
+    }
+
+    public function minimal()
+    {
+        return OrganizationMiniResource::collection(Organization::select('id', 'name')->get());
     }
 }

@@ -13,5 +13,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::prefix('/organizations')->group(function () {
         Route::post('/create', [OrganizationController::class, 'create']);
+
+        Route::get('/minimal', [OrganizationController::class, 'minimal']);
     });
 });
