@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Jobs\InviteUser;
 use App\Models\Invite;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -18,7 +20,7 @@ class AuthController extends Controller
             'name' => ['required'],
             'email' => ['required', 'email'],
             'role' => ['required', Rule::enum(UserRole::class)],
-            'organization' => ['nullable', 'exists:organizations,id'],
+            'organization_id' => ['nullable', 'exists:organizations,id'],
             'message' => ['nullable'],
         ]);
 
@@ -32,7 +34,14 @@ class AuthController extends Controller
         $data = $validator->validated();
 
         // Create the invitation in the database.
-        $inv = Invite::create($data);
+        $inv = new Invite($data);
+
+        $inv->invited_by = Auth::id();
+        $inv->token = Str::random(64);
+        $inv->expires_at = now()->addDays(7);
+        $inv->save();
+
+        InviteUser::dispatch($inv);
 
         return response()->json([
             'message' => 'Invited user',

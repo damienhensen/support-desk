@@ -116,7 +116,7 @@
               </span>
             </div>
 
-            <div class="flex flex-col gap-2" v-if="role == 'CLIENT'">
+            <div class="flex flex-col gap-2" v-if="role == 'Client'">
               <label for="organization"
                 >Organization
                 <span class="text-text-muted">(optional)</span></label
@@ -252,36 +252,43 @@
 const roleOptions = [
   {
     key: "Client",
-    value: "CLIENT",
+    value: "Client",
     info: "Clients can create and track tickets for their organization.",
   },
   {
     key: "Support Agent",
-    value: "SUPPORT_AGENT",
+    value: "Support Agent",
     info: "Support agents can manage support tickets and communicate with clients.",
   },
   {
     key: "Admin",
-    value: "ADMIN",
+    value: "Admin",
     info: "Admins can manage users, organizations, tickets, and audit logs.",
   },
 ];
 
 const { data: organizationOptions } = await useAsyncData(
   "organizationOptions",
-  (_) => useApi("/organizations/minimal"),
-  {
-    transform: async (response) => {
-      const json = await response.json();
+  async () => {
+    const response = await useApi("/organizations/minimal");
 
-      return [
-        { label: "Please select an Organization", value: 0 },
-        ...json.data.map((organization) => ({
-          label: organization.name,
-          value: organization.id,
-        })),
-      ];
-    },
+    if (!response) {
+      return [{ label: "Please select an Organization", value: 0 }];
+    }
+
+    if (!response.ok) {
+      return [{ label: "Please select an Organization", value: 0 }];
+    }
+
+    const json = await response.json();
+
+    return [
+      { label: "Please select an Organization", value: 0 },
+      ...json.data.map((organization) => ({
+        label: organization.name,
+        value: organization.id,
+      })),
+    ];
   },
 );
 
@@ -320,7 +327,7 @@ const inviteUser = async () => {
 
     body: JSON.stringify({
       // Add org if chosen
-      ...(organization.value ? { organization: organization.value } : {}),
+      ...(organization.value ? { organization_id: organization.value } : {}),
 
       name: name.value,
       email: email.value,
