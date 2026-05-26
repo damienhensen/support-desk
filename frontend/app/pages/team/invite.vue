@@ -13,35 +13,6 @@
 
           <form class="flex flex-col gap-4">
             <div class="flex flex-col gap-2">
-              <label for="email">E-mail Address</label>
-
-              <div class="relative w-full">
-                <Icon
-                  v-if="emailError.length"
-                  name="heroicons:exclamation-circle"
-                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
-                />
-
-                <input
-                  v-model="email"
-                  :class="[
-                    {
-                      'border-border-muted pr-4': !emailError.length,
-                      'border-error-border pr-12': emailError.length,
-                    },
-                    'w-full rounded-lg border py-2 pl-4 outline-none',
-                  ]"
-                  type="email"
-                  id="email"
-                  placeholder="e.g. jane.smith@example.com"
-                />
-              </div>
-              <span class="text-error" v-if="emailError.length">
-                {{ emailError }}
-              </span>
-            </div>
-
-            <div class="flex flex-col gap-2">
               <label for="name">Full Name</label>
 
               <div class="relative w-full">
@@ -67,6 +38,35 @@
               </div>
               <span class="text-error" v-if="nameError.length">
                 {{ nameError }}
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="email">E-mail Address</label>
+
+              <div class="relative w-full">
+                <Icon
+                  v-if="emailError.length"
+                  name="heroicons:exclamation-circle"
+                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
+
+                <input
+                  v-model="email"
+                  :class="[
+                    {
+                      'border-border-muted pr-4': !emailError.length,
+                      'border-error-border pr-12': emailError.length,
+                    },
+                    'w-full rounded-lg border py-2 pl-4 outline-none',
+                  ]"
+                  type="email"
+                  id="email"
+                  placeholder="e.g. jane.smith@example.com"
+                />
+              </div>
+              <span class="text-error" v-if="emailError.length">
+                {{ emailError }}
               </span>
             </div>
 
