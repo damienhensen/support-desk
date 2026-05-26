@@ -176,6 +176,7 @@
             >
           </div>
           <button
+            :disabled="loading"
             class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md py-3 font-medium"
           >
             <span v-if="loading" class="flex items-center justify-center gap-2">

@@ -219,6 +219,8 @@
       <span>Cancel</span>
     </nuxt-link>
     <button
+      @click="inviteUser"
+      :disabled="loading"
       class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md px-8 py-3 font-medium"
     >
       <span v-if="loading" class="flex items-center justify-center gap-2">
@@ -288,4 +290,8 @@ const organizationError = ref("");
 const roleMessage = computed(
   () => roleOptions.find((r) => r.value == role.value).info,
 );
+
+const inviteUser = async () => {
+  // Do calls
+};
 </script>
