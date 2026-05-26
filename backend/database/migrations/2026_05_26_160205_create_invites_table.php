@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Enums\UserRole;
+use App\Enums\UserRole;
 use App\Models\Organization;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->enum('role', UserRole::cases());
-            $table->foreignIdFor(Organization::class, 'id');
+            $table->foreignIdFor(Organization::class);
             $table->text('message')->nullable();
 
             $table->timestamps();
