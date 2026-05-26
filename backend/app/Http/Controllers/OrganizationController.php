@@ -40,7 +40,7 @@ class OrganizationController extends Controller
         $data = $validator->validated();
 
         // Create the organization in the database.
-        $org = new Organization($data);
+        $org = Organization::create($data);
 
         return response()->json([
             'message' => 'Created organization',
