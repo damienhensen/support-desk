@@ -225,10 +225,8 @@ const generalError = ref("");
 const loginUser = async () => {
   loading.value = true;
 
-  const config = useRuntimeConfig().public;
-
   // Login
-  const response = await useApi(config.apiBase + "/login", {
+  const response = await useApi("/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

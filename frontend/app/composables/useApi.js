@@ -1,5 +1,8 @@
 export const useApi = async (url, options = {}) => {
-  let response = await fetch(url, {
+  const config = useRuntimeConfig();
+  const fullUrl = config.public.apiBase + url;
+
+  let response = await fetch(fullUrl, {
     ...options,
     credentials: "include",
     headers: {
@@ -14,7 +17,7 @@ export const useApi = async (url, options = {}) => {
       credentials: "include",
     });
 
-    response = await fetch(url, {
+    response = await fetch(fullUrl, {
       ...options,
       credentials: "include",
       headers: {
@@ -28,7 +31,7 @@ export const useApi = async (url, options = {}) => {
   if (response.status === 401) {
     const route = useRoute();
     if (!["/"].includes(route.path)) {
-        navigateTo("/login");
+        navigateTo("/");
         return null;
     }
   }

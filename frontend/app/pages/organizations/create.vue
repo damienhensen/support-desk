@@ -2,9 +2,22 @@
   <div class="flex flex-col p-8">
     <h1 class="mb-2 text-4xl font-medium">Create Organization</h1>
     <p class="text-text-muted mb-4">
-      Create a new client organization. Orgfanizations help you group client
+      Create a new client organization. Organizations help you group client
       users and their tickets.
     </p>
+
+    <div
+      v-if="generalError.length"
+      class="border-error-border bg-error-bg mb-4 flex gap-2 rounded-lg border p-4"
+    >
+      <Icon
+        name="heroicons:exclamation-circle"
+        class="text-error cursor-pointer text-2xl"
+      />
+      <p class="text-red-300">
+        {{ generalError }}
+      </p>
+    </div>
 
     <div class="flex flex-col gap-4 xl:flex-row">
       <div class="flex flex-1 flex-col gap-4">
@@ -48,17 +61,19 @@
 
               <div class="relative w-full">
                 <Icon
-                  v-if="websiteError.length"
+                  v-if="organizationWebsiteError.length"
                   name="heroicons:exclamation-circle"
                   class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
 
                 <input
-                  v-model="website"
+                  v-model="organizationWebsite"
                   :class="[
                     {
-                      'border-border-muted pr-4': !websiteError.length,
-                      'border-error-border pr-12': websiteError.length,
+                      'border-border-muted pr-4':
+                        !organizationWebsiteError.length,
+                      'border-error-border pr-12':
+                        organizationWebsiteError.length,
                     },
                     'w-full rounded-lg border py-2 pl-4 outline-none',
                   ]"
@@ -67,8 +82,8 @@
                   placeholder="https://www.example.com"
                 />
               </div>
-              <span class="text-error" v-if="websiteError.length">
-                {{ websiteError }}
+              <span class="text-error" v-if="organizationWebsiteError.length">
+                {{ organizationWebsiteError }}
               </span>
             </div>
 
@@ -78,32 +93,42 @@
               >
 
               <div
-                class="border-border-muted relative w-full rounded-lg border py-2 pr-4 pl-12 outline-none"
+                :class="[
+                  {
+                    'border-border-muted pr-4':
+                      !organizationIndustryError.length,
+                    'border-error-border pr-12':
+                      organizationIndustryError.length,
+                  },
+                  'relative w-full rounded-lg border py-2 pl-12 outline-none',
+                ]"
               >
                 <Icon
                   name="heroicons:building-office"
                   class="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
-                <select name="" id="industry" class="w-full" v-model="industry">
-                  <option value="0" selected>Select industry</option>
-                  <option value="1">Technology</option>
-                  <option value="2">Healthcare</option>
-                  <option value="3">Finance</option>
-                  <option value="4">Education</option>
-                  <option value="5">Retail</option>
-                  <option value="6">Manufacturing</option>
-                  <option value="7">Construction</option>
-                  <option value="8">Hospitality</option>
-                  <option value="9">Government / Public Sector</option>
-                  <option value="10">Nonprofit</option>
-                  <option value="11">Professional Services</option>
-                  <option value="12">Logistics / Transportation</option>
-                  <option value="13">Real Estate</option>
-                  <option value="14">Media / Entertainment</option>
-                  <option value="15">Other</option>
-                  <option value="16">Unknown</option>
+                <Icon
+                  v-if="organizationIndustryError.length"
+                  name="heroicons:exclamation-circle"
+                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
+                <select
+                  name=""
+                  id="industry"
+                  class="w-full"
+                  v-model="organizationIndustry"
+                >
+                  <option
+                    v-for="option in industryOptions"
+                    :value="option.value"
+                  >
+                    {{ option.key }}
+                  </option>
                 </select>
               </div>
+              <span class="text-error" v-if="organizationIndustryError.length">
+                {{ organizationIndustryError }}
+              </span>
             </div>
 
             <div class="flex flex-col gap-2">
@@ -113,23 +138,37 @@
               >
 
               <div
-                class="border-border-muted relative w-full rounded-lg border py-2 pr-4 pl-12 outline-none"
+                :class="[
+                  {
+                    'border-border-muted pr-4': !organizationSizeError.length,
+                    'border-error-border pr-12': organizationSizeError.length,
+                  },
+                  'relative w-full rounded-lg border py-2 pl-12 outline-none',
+                ]"
               >
                 <Icon
                   name="heroicons:user-group"
                   class="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
-                <select name="" id="size" class="w-full" v-model="size">
-                  <option value="0" selected>Select size</option>
-                  <option value="1">1-10</option>
-                  <option value="2">11-50</option>
-                  <option value="3">51-200</option>
-                  <option value="4">201-500</option>
-                  <option value="5">501-1000</option>
-                  <option value="6">1000+</option>
-                  <option value="7">Unknown</option>
+                <Icon
+                  v-if="organizationSizeError.length"
+                  name="heroicons:exclamation-circle"
+                  class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
+                />
+                <select
+                  name=""
+                  id="size"
+                  class="w-full"
+                  v-model="organizationSize"
+                >
+                  <option v-for="option in sizeOptions" :value="option.value">
+                    {{ option.key }}
+                  </option>
                 </select>
               </div>
+              <span class="text-error" v-if="organizationSizeError.length">
+                {{ organizationSizeError }}
+              </span>
             </div>
 
             <div class="flex flex-col gap-2">
@@ -144,18 +183,22 @@
                 <span
                   :class="[
                     {
-                      'text-red-500': description.length > descriptionLength,
+                      'text-red-500':
+                        organizationDescription.length >
+                        organizationDescriptionLength,
                     },
                     {
                       'text-text-muted':
-                        description.length <= descriptionLength,
+                        organizationDescription.length <=
+                        organizationDescriptionLength,
                     },
                     'absolute right-4 bottom-3 text-sm',
                   ]"
-                  >{{ description.length }} / {{ descriptionLength }}</span
+                  >{{ organizationDescription.length }} /
+                  {{ organizationDescriptionLength }}</span
                 >
                 <textarea
-                  v-model="description"
+                  v-model="organizationDescription"
                   :class="['w-full px-4 py-2 outline-none']"
                   id="text"
                   placeholder="Add a brief description about the organization..."
@@ -175,17 +218,17 @@
 
               <div class="relative w-full">
                 <Icon
-                  v-if="contactName.length"
+                  v-if="contactNameError.length"
                   name="heroicons:exclamation-circle"
                   class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
 
                 <input
-                  v-model="organizationName"
+                  v-model="contactName"
                   :class="[
                     {
-                      'border-border-muted pr-4': !contactName.length,
-                      'border-error-border pr-12': contactName.length,
+                      'border-border-muted pr-4': !contactNameError.length,
+                      'border-error-border pr-12': contactNameError.length,
                     },
                     'w-full rounded-lg border py-2 pl-4 outline-none',
                   ]"
@@ -194,8 +237,8 @@
                   placeholder="e.g. Jane Smith"
                 />
               </div>
-              <span class="text-error" v-if="contactName.length">
-                {{ contactName }}
+              <span class="text-error" v-if="contactNameError.length">
+                {{ contactNameError }}
               </span>
             </div>
 
@@ -204,17 +247,17 @@
 
               <div class="relative w-full">
                 <Icon
-                  v-if="emailError.length"
+                  v-if="contactEmailError.length"
                   name="heroicons:exclamation-circle"
                   class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
 
                 <input
-                  v-model="email"
+                  v-model="contactEmail"
                   :class="[
                     {
-                      'border-border-muted pr-4': !emailError.length,
-                      'border-error-border pr-12': emailError.length,
+                      'border-border-muted pr-4': !contactEmailError.length,
+                      'border-error-border pr-12': contactEmailError.length,
                     },
                     'w-full rounded-lg border py-2 pl-4 outline-none',
                   ]"
@@ -223,8 +266,8 @@
                   placeholder="e.g. jane.smith@example.com"
                 />
               </div>
-              <span class="text-error" v-if="emailError.length">
-                {{ emailError }}
+              <span class="text-error" v-if="contactEmailError.length">
+                {{ contactEmailError }}
               </span>
             </div>
 
@@ -235,17 +278,17 @@
 
               <div class="relative w-full">
                 <Icon
-                  v-if="phoneError.length"
+                  v-if="contactPhoneError.length"
                   name="heroicons:exclamation-circle"
                   class="text-error absolute top-1/2 right-4 -translate-y-1/2 cursor-pointer text-2xl"
                 />
 
                 <input
-                  v-model="phone"
+                  v-model="contactPhone"
                   :class="[
                     {
-                      'border-border-muted pr-4': !phoneError.length,
-                      'border-error-border pr-12': phoneError.length,
+                      'border-border-muted pr-4': !contactPhoneError.length,
+                      'border-error-border pr-12': contactPhoneError.length,
                     },
                     'w-full rounded-lg border py-2 pl-4 outline-none',
                   ]"
@@ -254,8 +297,8 @@
                   placeholder="e.g. +31 (6) 123 456 78"
                 />
               </div>
-              <span class="text-error" v-if="phoneError.length">
-                {{ phoneError }}
+              <span class="text-error" v-if="contactPhoneError.length">
+                {{ contactPhoneError }}
               </span>
             </div>
 
@@ -267,7 +310,7 @@
 
               <div class="relative w-full">
                 <input
-                  v-model="job"
+                  v-model="contactJobTitle"
                   :class="[
                     'border-border-muted w-full rounded-lg border py-2 pr-4 pl-4 outline-none',
                   ]"
@@ -339,6 +382,7 @@
       <span>Cancel</span>
     </nuxt-link>
     <button
+      @click="createOrganization"
       class="bg-primary hover:bg-primary-hover cursor-pointer rounded-md px-8 py-3 font-medium"
     >
       <span v-if="loading" class="flex items-center justify-center gap-2">
@@ -354,25 +398,165 @@
 </template>
 
 <script setup>
+const industryOptions = [
+  { key: "Select Industry", value: "Unknown" },
+  { key: "Technology", value: "Technology" },
+  { key: "Healthcare", value: "Healthcare" },
+  { key: "Finance", value: "Finance" },
+  { key: "Education", value: "Education" },
+  { key: "Retail", value: "Retail" },
+  { key: "Manufacturing", value: "Manufacturing" },
+  { key: "Construction", value: "Construction" },
+  { key: "Hospitality", value: "Hospitality" },
+  { key: "Government / Public Sector", value: "Government / Public Sector" },
+  { key: "Nonprofit", value: "Nonprofit" },
+  { key: "Professional Services", value: "Professional Services" },
+  { key: "Logistics / Transportation", value: "Logistics / Transportation" },
+  { key: "Real Estate", value: "Real Estate" },
+  { key: "Media Entertainment", value: "Media Entertainment" },
+  { key: "Other", value: "Other" },
+];
+
+const sizeOptions = [
+  { key: "Select Size", value: "Unknown" },
+  { key: "1-10 Employees", value: "1-10" },
+  { key: "11-50 Employees", value: "11-50" },
+  { key: "51-200 Employees", value: "51-200" },
+  { key: "201-500 Employees", value: "201-500" },
+  { key: "501-1000 Employees", value: "501-1000" },
+  { key: "1000+ Employees", value: "1000+" },
+];
+
 const loading = ref(false);
 
 const organizationName = ref("");
-const website = ref("");
-const industry = ref(0);
-const size = ref(0);
-const description = ref("");
+const organizationWebsite = ref("");
+const organizationIndustry = ref(industryOptions[0].value);
+const organizationSize = ref(sizeOptions[0].value);
+const organizationDescription = ref("");
 
 const contactName = ref("");
-const email = ref("");
-const phone = ref("");
-const job = ref("");
+const contactEmail = ref("");
+const contactPhone = ref("");
+const contactJobTitle = ref("");
 
-const descriptionLength = ref(500);
+const organizationDescriptionLength = ref(500);
 
-const websiteError = ref("");
+const generalError = ref("");
+
 const organizationNameError = ref("");
+const organizationWebsiteError = ref("");
+const organizationIndustryError = ref("");
+const organizationSizeError = ref("");
 
 const contactNameError = ref("");
-const emailError = ref("");
-const phoneError = ref("");
+const contactEmailError = ref("");
+const contactPhoneError = ref("");
+
+const createOrganization = async () => {
+  loading.value = true;
+
+  // Create organization
+  const response = await useApi("/organizations/create", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+
+    credentials: "include",
+
+    body: JSON.stringify({
+      name: organizationName.value,
+      website: organizationWebsite.value,
+      industry: organizationIndustry.value,
+      size: organizationSize.value,
+      description: organizationDescription.value,
+      contact_name: contactName.value,
+      contact_email: contactEmail.value,
+      contact_phone: contactPhone.value,
+      contact_job: contactJobTitle.value,
+    }),
+  });
+
+  if (!response.ok) {
+    if (response.status == 500) {
+      organizationNameError.value = "";
+      organizationWebsiteError.value = "";
+      organizationIndustryError.value = "";
+      organizationSizeError.value = "";
+      contactNameError.value = "";
+      contactEmailError.value = "";
+      contactPhoneError.value = "";
+      generalError.value = "Something went wrong. Please try again later.";
+    }
+
+    if (response.status == 422) {
+      generalError.value = "The form had some errors. Please try again.";
+
+      const data = await response.json();
+      const errors = data.errors;
+
+      if (Object.keys(errors).length) {
+        if (errors["name"]) {
+          organizationNameError.value = errors["name"][0];
+        } else {
+          organizationNameError.value = "";
+        }
+
+        if (errors["website"]) {
+          organizationWebsiteError.value = errors["website"][0];
+        } else {
+          organizationWebsiteError.value = "";
+        }
+
+        if (errors["industry"]) {
+          organizationIndustryError.value = errors["industry"][0];
+        } else {
+          organizationIndustryError.value = "";
+        }
+
+        if (errors["size"]) {
+          organizationSizeError.value = errors["size"][0];
+        } else {
+          organizationSizeError.value = "";
+        }
+
+        if (errors["contact_name"]) {
+          contactNameError.value = errors["contact_name"][0];
+        } else {
+          contactNameError.value = "";
+        }
+
+        if (errors["contact_email"]) {
+          contactEmailError.value = errors["contact_email"][0];
+        } else {
+          contactEmailError.value = "";
+        }
+
+        if (errors["contact_phone"]) {
+          contactPhoneError.value = errors["contact_phone"][0];
+        } else {
+          contactPhoneError.value = "";
+        }
+      }
+    }
+
+    loading.value = false;
+
+    return;
+  }
+
+  generalError.value = "";
+  organizationNameError.value = "";
+  organizationWebsiteError.value = "";
+  organizationIndustryError.value = "";
+  organizationSizeError.value = "";
+  contactNameError.value = "";
+  contactEmailError.value = "";
+  contactPhoneError.value = "";
+
+  loading.value = false;
+
+  navigateTo("/team/invite");
+};
 </script>
