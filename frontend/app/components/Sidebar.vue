@@ -11,6 +11,11 @@
         <nav class="flex flex-col gap-1">
           <NavLink link="/dashboard" icon="heroicons:home" text="Dashboard" />
           <NavLink link="/tickets" icon="heroicons:ticket" text="Tickets" />
+          <NavLink
+            link="/organizations/create"
+            icon="heroicons:building-office-2"
+            text="Organizations"
+          />
           <NavLink link="/customers" icon="heroicons:user" text="Customers" />
           <NavLink link="/reports" icon="heroicons:chart-bar" text="Reports" />
           <NavLink

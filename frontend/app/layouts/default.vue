@@ -4,7 +4,7 @@
 
     <div class="flex flex-1 flex-col">
       <Header />
-      <main class="flex-1 overflow-y-auto p-8">
+      <main class="flex flex-1 flex-col overflow-y-auto">
         <slot />
       </main>
     </div>
